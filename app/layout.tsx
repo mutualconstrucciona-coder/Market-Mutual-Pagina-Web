@@ -23,7 +23,14 @@ export const metadata: Metadata = {
     images: [{ url: '/images/market-mutual-share.jpg', width: 1200, height: 630, alt: 'Market Mutual' }],
   } : undefined,
   twitter: siteOrigin ? { card: 'summary_large_image', title, description, images: ['/images/market-mutual-share.jpg'] } : undefined,
-  icons: { icon: '/images/market-mutual-icon.png', apple: '/images/market-mutual-icon.png' },
+  icons: {
+    icon: [
+      { url: '/images/market-mutual-favicon-16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/images/market-mutual-favicon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/images/market-mutual-favicon-48.png', sizes: '48x48', type: 'image/png' },
+    ],
+    apple: { url: '/images/market-mutual-favicon-180.png', sizes: '180x180' },
+  },
 }
 
 export const viewport: Viewport = {
