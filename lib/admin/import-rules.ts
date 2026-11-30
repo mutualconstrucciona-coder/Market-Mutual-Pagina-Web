@@ -296,8 +296,8 @@ export function buildImportPreview(
     }
     const before = source.kind === 'stock' ? Number(product.stock ?? 0) : product.price
     const after = Math.round(parsed * 100) / 100
-    const onlineBefore = product.available && hasOnlineStock(product.stock)
-    const onlineAfter = product.available && hasOnlineStock(source.kind === 'stock' ? after : product.stock)
+    const onlineBefore = product.available && hasOnlineStock(product.stock, product.category)
+    const onlineAfter = product.available && hasOnlineStock(source.kind === 'stock' ? after : product.stock, product.category)
     if (before === after) {
       unchanged += 1
       rows.push({ rowNumber: index + 1, product: product.name, productId: product.id, code: product.sku ?? sku, ean: product.barcode ?? ean, before, after, status: 'unchanged', message: 'Sin cambios.', onlineBefore, onlineAfter })
@@ -314,7 +314,7 @@ export function buildImportPreview(
     for (const product of missing) {
       const before = Number(product.stock ?? 0)
       if (before === 0) continue
-      const onlineBefore = product.available && hasOnlineStock(before)
+      const onlineBefore = product.available && hasOnlineStock(before, product.category)
       if (onlineBefore) hiddenByThreshold += 1
       changes.push({ productId: product.id, sku: product.sku ?? '', ean: product.barcode ?? '', name: product.name, field: 'stock', before, after: 0 })
       rows.push({ rowNumber: null, product: product.name, productId: product.id, code: product.sku ?? '', ean: product.barcode ?? '', before, after: 0, status: 'missing-zero', message: 'Ausente del inventario completo: se establecerá en cero.', onlineBefore, onlineAfter: false })

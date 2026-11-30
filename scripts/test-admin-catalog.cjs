@@ -438,6 +438,16 @@ test('price import changes only price and rejects zero, negative, empty or inval
 test('stock threshold hides at 3, shows at 4, hides at zero and republishes after replenishment', () => {
   assert.equal(inventory.hasOnlineStock(3), false)
   assert.equal(inventory.hasOnlineStock(4), true)
+  assert.equal(inventory.hasOnlineStock(1, 'Electrodomésticos'), true)
+  assert.equal(inventory.hasOnlineStock(3, ' ELECTRODOMESTICOS '), true)
+  assert.equal(inventory.hasOnlineStock(0, 'Electrodomésticos'), false)
+  const appliance = { ...importProducts()[0], category: 'Electrodomésticos', stock: 1 }
+  const appliancePreview = buildImportPreview([appliance], 1, importSource('stock', [
+    ['SKU', 'EAN', 'Stock', 'Producto'], ['1', '', '2', 'Producto A'],
+  ]))
+  assert.equal(appliancePreview.rows[0].onlineBefore, true)
+  assert.equal(appliancePreview.rows[0].onlineAfter, true)
+  assert.equal(appliancePreview.hiddenByThreshold, 0)
   assert.equal(inventory.hasOnlineStock(0), false)
   const hidden = buildImportPreview(importProducts(), 1, importSource('stock', [
     ['SKU', 'EAN', 'Stock', 'Producto'], ['1', '', '3', 'Producto A'],

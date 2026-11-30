@@ -47,8 +47,9 @@ Para stock, los productos ausentes se conservan por defecto. La opción de estab
 
 `ONLINE_STOCK_THRESHOLD` está centralizado en `lib/inventory.ts` y vale **3**:
 
-- stock `> 3`: puede mostrarse online si el producto está activo;
-- stock `<= 3`: se oculta en la API pública;
+- Electrodomésticos se muestran desde una unidad si el producto está activo y se ocultan al quedar sin stock.
+- Para las demás categorías, stock `> 3`: puede mostrarse online si el producto está activo;
+- Para las demás categorías, stock `<= 3`: se oculta en la API pública;
 - cuando vuelve a superar 3, reaparece automáticamente si sigue activo.
 
 La cantidad real permanece en Supabase y el panel, pero `/api/catalog` entrega una proyección sin stock preciso.

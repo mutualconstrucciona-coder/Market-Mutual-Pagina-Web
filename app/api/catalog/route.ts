@@ -16,7 +16,7 @@ export async function GET() {
       {
         revision: snapshot.revision,
         products: snapshot.products.filter(
-          (p) => p.available && hasOnlineStock(p.stock),
+          (p) => p.available && hasOnlineStock(p.stock, p.category),
         ).map((product) => {
           const providedImage = providedImages[product.id]
           if (providedImage && !isApprovedProductImage(product)) {

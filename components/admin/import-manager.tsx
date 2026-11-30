@@ -334,7 +334,7 @@ export function ImportManager({
               )}
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e2eaf1] pt-5">
-                <p className="text-xs text-slate-500">Catálogo central: revisión {snapshot.revision} · quiebre online: stock ≤ {ONLINE_STOCK_THRESHOLD}</p>
+                <p className="text-xs text-slate-500">Catálogo central: revisión {snapshot.revision} · quiebre online: stock ≤ {ONLINE_STOCK_THRESHOLD} · Electrodomésticos: stock 0</p>
                 <button className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#1456a0] px-5 text-sm font-bold text-white shadow-md transition hover:bg-[#0d4381] disabled:cursor-not-allowed disabled:opacity-50" disabled={busy === 'preview' || mapping.value === undefined || mapping.value < 0 || (mapping.sku === undefined && mapping.ean === undefined) || (missingPolicy === 'zero' && !completeConfirmed)} onClick={() => void review()}>
                   {busy === 'preview' ? <LoaderCircle className="animate-spin" /> : <PackageSearch />} Revisar cambios <ArrowRight />
                 </button>
