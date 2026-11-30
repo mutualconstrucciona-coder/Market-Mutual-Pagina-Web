@@ -86,7 +86,7 @@ export function FeaturedCarousel({ flyers = featuredFlyers, title = 'Destacados'
           <div key={flyer.id} role="group" aria-roledescription="diapositiva" aria-label={`${index + 1} de ${count}: ${flyer.title}`} aria-hidden={index !== active} inert={index !== active}
             className={`absolute inset-0 transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${index === active ? 'z-10 opacity-100' : 'pointer-events-none z-0 opacity-0'}`}>
             {flyer.image ? (
-              <a href={flyer.href} aria-label={flyer.title} className="block h-full w-full focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-[#1456a0]" draggable={false}>
+              <a href={flyer.href === "#entregas" ? "#como-comprar" : flyer.href} aria-label={flyer.title} className="block h-full w-full focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-[#1456a0]" draggable={false}>
                 <picture>
                   {flyer.mobileImage && <source media="(max-width: 639px)" srcSet={imageForFlyer(flyer.mobileImage)} />}
                   {/* Flyers locales con proporción libre: contain conserva todo el diseño. */}
@@ -94,7 +94,7 @@ export function FeaturedCarousel({ flyers = featuredFlyers, title = 'Destacados'
                 </picture>
               </a>
             ) : (
-              <a href={flyer.href ?? '#entregas'} className="relative flex h-full items-center overflow-hidden px-5 py-4 text-[#123b4b] focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-[#1456a0] sm:px-10 lg:px-14">
+              <a href={!flyer.href || flyer.href === '#entregas' ? '#como-comprar' : flyer.href} className="relative flex h-full items-center overflow-hidden px-5 py-4 text-[#123b4b] focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-[#1456a0] sm:px-10 lg:px-14">
                 <div className="relative z-10 max-w-[78%] sm:max-w-[65%]">
                   <p className="mb-2 text-xs font-bold text-[#24665f] sm:text-sm">Envíos Market Mutual</p>
                   <h3 className="text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">Tu pedido, más cerca</h3>

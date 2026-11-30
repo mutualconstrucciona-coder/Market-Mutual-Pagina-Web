@@ -3,7 +3,7 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { BenefitsSection } from '@/components/market/benefits-section'
 import { CartDrawer } from '@/components/market/cart-drawer'
-import { DeliverySection } from '@/components/market/delivery-section'
+import { SocialSection } from '@/components/market/social-section'
 import { Footer } from '@/components/market/footer'
 import { Header } from '@/components/market/header'
 import { Hero } from '@/components/market/hero'
@@ -97,7 +97,7 @@ export default function Page() {
       <BenefitsSection />
       <HowToBuySection />
       <PaymentMethodsSection />
-      <DeliverySection />
+      <SocialSection />
       <Footer hasOffers={offerProducts.length > 0} />
       <p className="sr-only" role="status" aria-atomic="true">{ready ? `Carrito: ${cartCount} ${cartCount === 1 ? 'producto' : 'productos'}.` : ''}</p>
       <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} />
