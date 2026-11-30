@@ -5,6 +5,16 @@ import { ArrowRight, Clock3, MapPin, Truck } from 'lucide-react'
 import { featuredFlyers } from '@/lib/featured-flyers'
 import type { FeaturedFlyer } from '@/lib/featured-flyers'
 
+const bundledFlyerImages: Readonly<Record<string, string>> = {
+  "/flyers/envios-market-mutual.png": "/flyers/envios-market-mutual.webp",
+  "/flyers/pava-smart-life.png": "/flyers/pava-smart-life.webp",
+  "/flyers/termo-peabody.png": "/flyers/termo-peabody.webp"
+}
+
+function imageForFlyer(path: string) {
+  return bundledFlyerImages[path] ?? path
+}
+
 type FlyerCarouselProps = {
   flyers?: FeaturedFlyer[]
   title?: string
@@ -55,10 +65,10 @@ export function FeaturedCarousel({ flyers = featuredFlyers, title = 'Destacados'
       <div className="relative isolate">
         {count > 1 && <>
           <button type="button" onClick={() => move(-1)} aria-label="Ver flyer anterior" className="absolute inset-y-0 left-0 hidden w-[calc(50%-352px)] overflow-hidden rounded-[24px] opacity-85 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-[#1456a0] lg:block [mask-image:linear-gradient(to_right,transparent,black_70%)]">
-            {flyers.map((flyer, index) => <span key={flyer.id} aria-hidden="true" style={{ backgroundImage: flyer.image ? `url("${flyer.image}")` : undefined }} className={`absolute inset-y-0 right-0 w-[640px] bg-cover bg-right transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${index === (active - 1 + count) % count ? 'opacity-100' : 'opacity-0'}`} />)}
+            {flyers.map((flyer, index) => <span key={flyer.id} aria-hidden="true" style={{ backgroundImage: flyer.image ? `url("${imageForFlyer(flyer.image)}")` : undefined }} className={`absolute inset-y-0 right-0 w-[640px] bg-cover bg-right transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${index === (active - 1 + count) % count ? 'opacity-100' : 'opacity-0'}`} />)}
           </button>
           <button type="button" onClick={() => move(1)} aria-label="Ver flyer siguiente" className="absolute inset-y-0 right-0 hidden w-[calc(50%-352px)] overflow-hidden rounded-[24px] opacity-85 transition-opacity hover:opacity-100 focus-visible:outline-2 focus-visible:outline-[#1456a0] lg:block [mask-image:linear-gradient(to_left,transparent,black_70%)]">
-            {flyers.map((flyer, index) => <span key={flyer.id} aria-hidden="true" style={{ backgroundImage: flyer.image ? `url("${flyer.image}")` : undefined }} className={`absolute inset-y-0 left-0 w-[640px] bg-cover bg-left transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${index === (active + 1) % count ? 'opacity-100' : 'opacity-0'}`} />)}
+            {flyers.map((flyer, index) => <span key={flyer.id} aria-hidden="true" style={{ backgroundImage: flyer.image ? `url("${imageForFlyer(flyer.image)}")` : undefined }} className={`absolute inset-y-0 left-0 w-[640px] bg-cover bg-left transition-opacity duration-700 ease-in-out motion-reduce:transition-none ${index === (active + 1) % count ? 'opacity-100' : 'opacity-0'}`} />)}
           </button>
         </>}
       <div style={{ aspectRatio }} className="relative isolate mx-auto md:max-w-[640px] touch-pan-y overflow-hidden rounded-[24px] bg-[#e2f3f1]"
@@ -78,9 +88,9 @@ export function FeaturedCarousel({ flyers = featuredFlyers, title = 'Destacados'
             {flyer.image ? (
               <a href={flyer.href} aria-label={flyer.title} className="block h-full w-full focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-[#1456a0]" draggable={false}>
                 <picture>
-                  {flyer.mobileImage && <source media="(max-width: 639px)" srcSet={flyer.mobileImage} />}
+                  {flyer.mobileImage && <source media="(max-width: 639px)" srcSet={imageForFlyer(flyer.mobileImage)} />}
                   {/* Flyers locales con proporción libre: contain conserva todo el diseño. */}
-                  <img src={flyer.image} alt={flyer.alt ?? flyer.title} draggable={false} loading={index === 0 ? 'eager' : 'lazy'} className="h-full w-full object-contain" />
+                  <img src={imageForFlyer(flyer.image)} alt={flyer.alt ?? flyer.title} draggable={false} loading="lazy" decoding="async" className="h-full w-full object-contain" />
                 </picture>
               </a>
             ) : (

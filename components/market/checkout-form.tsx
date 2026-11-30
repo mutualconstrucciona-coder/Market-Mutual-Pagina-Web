@@ -117,6 +117,7 @@ export function CheckoutForm() {
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#2581d2]">Finalizá tu pedido</p>
         <h1 className="mt-2 text-2xl font-black tracking-tight text-[#12355f]">Datos de contacto y entrega</h1>
         <p className="mt-2 text-sm leading-6 text-slate-500">Completá tus datos. El pago y la disponibilidad se coordinan con Market Mutual por WhatsApp.</p>
+        <p className="mt-2 text-xs leading-5 text-slate-600">Al abrir WhatsApp, los datos del formulario se incorporan al mensaje del pedido. Leé nuestra <a className="font-semibold underline underline-offset-2" href="/privacidad" target="_blank" rel="noopener noreferrer">política de privacidad</a>.</p>
       </div>
 
       <div className="flex flex-col gap-5">

@@ -1,12 +1,20 @@
 import { ArrowRight } from 'lucide-react'
-import Image from 'next/image'
 import { Button } from '@/components/ui/button'
 
 export function Hero({ hasOffers }: { hasOffers: boolean }) {
   return (
     <section id="inicio" className="w-full scroll-mt-36 pb-5">
       <div className="relative isolate min-h-[410px] overflow-hidden bg-[#0d3c73] sm:min-h-[470px] lg:min-h-[520px]">
-        <Image src="/images/marketmutual.jpg" alt="Interior de Market Mutual" fill preload sizes="100vw" className="-z-20 object-cover object-center" />
+        {/* Static variants work on Workers without an image optimizer. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/marketmutual-1280.webp"
+          srcSet="/images/marketmutual-768.webp 768w, /images/marketmutual-1280.webp 1280w, /images/marketmutual-1920.webp 1920w"
+          sizes="100vw"
+          alt="Interior de Market Mutual"
+          fetchPriority="high"
+          className="absolute inset-0 -z-20 h-full w-full object-cover object-center"
+        />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(8,39,80,0.96)_0%,rgba(8,39,80,0.88)_55%,rgba(8,39,80,0.55)_100%)] md:bg-[linear-gradient(90deg,rgba(8,39,80,0.96)_0%,rgba(8,39,80,0.82)_42%,rgba(8,39,80,0.26)_78%,rgba(8,39,80,0.08)_100%)]" />
         <div className="mx-auto flex min-h-[410px] max-w-7xl items-center px-4 py-12 sm:min-h-[470px] lg:min-h-[520px] lg:px-8">
           <div className="max-w-2xl">

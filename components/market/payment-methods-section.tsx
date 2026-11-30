@@ -3,22 +3,22 @@ import { FeaturedCarousel } from '@/components/market/featured-carousel'
 const paymentMethods = [
   {
     title: 'Efectivo, débito y QR',
-    image: '/images/payment-methods/cash-debit-qr.png',
+    image: '/images/payment-methods/cash-debit-qr.webp',
     alt: 'Market Mutual: pago en efectivo, con tarjeta de débito o mediante QR al confirmar el pedido.',
   },
   {
     title: 'Go Cuotas',
-    image: '/images/payment-methods/go-cuotas.png',
+    image: '/images/payment-methods/go-cuotas.webp',
     alt: 'Go Cuotas en Market Mutual: tres cuotas con tarjeta de débito.',
   },
   {
     title: 'Patagonia 365',
-    image: '/images/payment-methods/patagonia-365.png',
+    image: '/images/payment-methods/patagonia-365.webp',
     alt: 'Patagonia 365 en Market Mutual: hasta tres cuotas sin interés.',
   },
   {
     title: 'Tarjeta Naranja X',
-    image: '/images/payment-methods/naranja-x.png',
+    image: '/images/payment-methods/naranja-x.webp',
     alt: 'Tarjeta Naranja X en Market Mutual: planes de una, cuatro y siete cuotas sin interés.',
   },
 ]

@@ -45,3 +45,22 @@ No R2 cache or Cloudflare Images binding is required: the application does not
 use ISR, and `next.config.mjs` has image optimization disabled. The public
 catalog and administrator continue using the existing Supabase REST, Auth and
 Storage services.
+
+## Publicación en el dominio oficial
+
+Set `NEXT_PUBLIC_SITE_URL` to the confirmed public HTTPS origin in the Cloudflare
+build environment. It supplies the canonical URLs, sitemap entries and social
+metadata. Without an official origin, the sitemap stays empty and robots.txt
+asks crawlers to skip the preview. The admin and checkout are excluded from the
+sitemap and tagged noindex.
+
+Verify the certificate, TLS minimum and HSTS for the chosen hostname in
+Cloudflare. Check which other hosts share the zone before changing zone-wide
+settings. This repository does not set HSTS.
+
+Before publishing the privacy page, confirm the full identification and address
+of the controller, the contact for data requests and the actual retention
+period for orders or conversations held outside the site. The storefront
+stores cart identifiers and quantities in localStorage. The checkout form
+builds the WhatsApp message in browser memory. The admin session uses the
+`market_admin_access` cookie. Vercel Analytics is gated to Vercel production.

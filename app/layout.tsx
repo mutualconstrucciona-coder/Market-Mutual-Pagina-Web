@@ -2,29 +2,28 @@ import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { CartProvider } from '@/components/market/cart-store'
 import { CatalogProvider } from '@/components/market/catalog-store'
+import { getSiteOrigin } from '@/lib/site-origin'
 import './globals.css'
 
+const siteOrigin = getSiteOrigin()
+const title = 'Market Mutual | Compras online en Comodoro Rivadavia'
+const description = 'Comprá en Market Mutual. Explorá el catálogo, armá tu carrito y coordiná tu pedido por WhatsApp con retiro o envío en Comodoro Rivadavia.'
+
 export const metadata: Metadata = {
-  title: 'Market Mutual | Comprá online',
-  description: 'Prototipo local del catálogo y checkout de Market Mutual.',
-  generator: 'v0.app',
-  icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
-    apple: '/apple-icon.png',
-  },
+  title,
+  description,
+  metadataBase: siteOrigin,
+  alternates: siteOrigin ? { canonical: '/' } : undefined,
+  openGraph: siteOrigin ? {
+    type: 'website',
+    siteName: 'Market Mutual',
+    locale: 'es_AR',
+    title,
+    description,
+    images: [{ url: '/images/market-mutual-share.jpg', width: 1200, height: 630, alt: 'Market Mutual' }],
+  } : undefined,
+  twitter: siteOrigin ? { card: 'summary_large_image', title, description, images: ['/images/market-mutual-share.jpg'] } : undefined,
+  icons: { icon: '/images/market-mutual-icon.png', apple: '/images/market-mutual-icon.png' },
 }
 
 export const viewport: Viewport = {
