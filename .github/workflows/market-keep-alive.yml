@@ -1,0 +1,25 @@
+name: Market Mutual keep-alive
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check-catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Consult the production catalog
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --connect-timeout 10 --max-time 25 \
+            --retry 2 --retry-max-time 60 \
+            --header 'Cache-Control: no-cache' \
+            'https://marketmutual.com.ar/api/catalog' \
+            --output "$RUNNER_TEMP/market-catalog.json"
+
+          jq -e '(.products | type == "array" and length > 0)' \
+            "$RUNNER_TEMP/market-catalog.json" > /dev/null
