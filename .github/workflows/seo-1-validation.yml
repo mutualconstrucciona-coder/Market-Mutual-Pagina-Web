@@ -1,0 +1,43 @@
+name: Validate SEO-1 on Linux
+on:
+  push:
+    branches: [seo-1-validation]
+permissions:
+  contents: read
+jobs:
+  worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+      - run: pnpm lint && pnpm test:admin && pnpm test:supabase-keys
+      - run: pnpm run build:cloudflare
+      - name: Verify Worker and SEO output
+        run: |
+          pnpm typecheck
+          test -s .open-next/worker.js
+          test -d .open-next/assets
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          app = Path('.next/server/app')
+          root = ET.parse(app / 'sitemap.xml.body').getroot()
+          ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
+          urls = [entry.text for entry in root.findall('s:url/s:loc', ns)]
+          assert urls == ['https://marketmutual.com.ar/', 'https://marketmutual.com.ar/privacidad'], urls
+          rules = (app / 'robots.txt.body').read_text().splitlines()
+          assert 'Disallow: /' not in rules
+          assert 'Allow: /api/catalog$' in rules
+          assert 'Sitemap: https://marketmutual.com.ar/sitemap.xml' in rules
+          assert '<link rel="canonical" href="https://marketmutual.com.ar"' in (app / 'index.html').read_text()
+          assert '<link rel="canonical" href="https://marketmutual.com.ar/privacidad"' in (app / 'privacidad.html').read_text()
+          PY
+          wc -c .open-next/worker.js
