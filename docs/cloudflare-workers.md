@@ -46,13 +46,18 @@ use ISR, and `next.config.mjs` has image optimization disabled. The public
 catalog and administrator continue using the existing Supabase REST, Auth and
 Storage services.
 
-## Publicación en el dominio oficial
+## Publicaci�n en el dominio oficial
 
-Set `NEXT_PUBLIC_SITE_URL` to the confirmed public HTTPS origin in the Cloudflare
-build environment. It supplies the canonical URLs, sitemap entries and social
-metadata. Without an official origin, the sitemap stays empty and robots.txt
-asks crawlers to skip the preview. The admin and checkout are excluded from the
-sitemap and tagged noindex.
+The official origin is `https://marketmutual.com.ar`, defined in
+`lib/site-origin.ts`. The sitemap, robots.txt and canonical URLs use this
+origin in every build, including preview builds. If another hostname needs to
+stay private, restrict access to that hostname in Cloudflare.
+
+The sitemap lists the storefront and privacy page. Products and categories
+are rendered within the storefront and have no standalone pages, so catalog
+updates do not change the URLs in the sitemap. The admin and checkout are
+excluded from the sitemap and tagged noindex. Crawlers may fetch the public
+catalog API and its image routes to render the storefront.
 
 Verify the certificate, TLS minimum and HSTS for the chosen hostname in
 Cloudflare. Check which other hosts share the zone before changing zone-wide
