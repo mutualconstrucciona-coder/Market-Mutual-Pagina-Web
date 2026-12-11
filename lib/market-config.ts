@@ -5,7 +5,7 @@ export const MARKET_CONFIG = {
   whatsappNumber: '5492974431131',
   deliveryMinimums: {
     north: 40000,
-    south: 60000,
+    south: 50000,
   },
   // Dejar en null mientras el comercio no defina un costo de envío.
   deliveryCosts: {
