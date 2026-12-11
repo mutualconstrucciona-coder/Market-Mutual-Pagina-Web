@@ -39,6 +39,7 @@ import type {
   ProductDraft,
 } from '@/lib/admin/catalog-rules'
 import { formatMoney } from '@/lib/utils'
+import { MARKET_CONFIG } from '@/lib/market-config'
 import { ProductEditor } from './product-editor'
 import { PriceAdjustment } from './price-adjustment'
 import { FlyerManager } from './flyer-manager'
@@ -413,7 +414,9 @@ export function AdminCatalog({
               key={item.id}
               aria-current={tab === item.id ? 'page' : undefined}
               onClick={() => {
+                if (tab === item.id) return
                 if (discard()) {
+                  if (tab === 'configuration') setFormDirty(false)
                   setTab(item.id)
                   setQuickPrice(null)
                   setOrder(null)
@@ -463,7 +466,7 @@ export function AdminCatalog({
           </span>
           <button
             onClick={() => {
-              if (discard()) setTab('configuration')
+              if (tab !== 'configuration' && discard()) setTab('configuration')
             }}
           >
             Ver configuración
@@ -558,6 +561,54 @@ export function AdminCatalog({
           </div>
         )}
         {tab === 'configuration' ? (
+          <>
+          {snapshot && (
+            <section className={`${styles.panel} ${styles.config}`}>
+              <h2>Mínimos de envío</h2>
+              <p>Ingresá el importe mínimo de compra en pesos por zona. El retiro en el local no tiene mínimo.</p>
+              <form
+                key={snapshot.revision}
+                onChange={() => setFormDirty(true)}
+                onSubmit={async (event) => {
+                  event.preventDefault()
+                  const fields = new FormData(event.currentTarget)
+                  const minimums = {
+                    north: parsePriceInput(String(fields.get('north') ?? '')),
+                    south: parsePriceInput(String(fields.get('south') ?? '')),
+                  }
+                  if (!Object.values(minimums).every((amount) => Number.isInteger(amount) && validPrice(amount))) {
+                    setError('Ingresá un monto válido en pesos enteros para cada zona.')
+                    return
+                  }
+                  try {
+                    await mutate(
+                      { type: 'delivery-minimums', minimums },
+                      'Mínimos de envío guardados.',
+                    )
+                    setFormDirty(false)
+                  } catch (caught) {
+                    setError(caught instanceof Error ? caught.message : 'No se pudieron guardar los mínimos.')
+                  }
+                }}
+              >
+                <div className={styles.formGrid}>
+                  <label className={styles.field}>
+                    Zona Norte ($)
+                    <input name="north" inputMode="numeric" required disabled={busy || loading}
+                      defaultValue={(snapshot.deliveryMinimums ?? MARKET_CONFIG.deliveryMinimums).north} />
+                  </label>
+                  <label className={styles.field}>
+                    Zona Sur ($)
+                    <input name="south" inputMode="numeric" required disabled={busy || loading}
+                      defaultValue={(snapshot.deliveryMinimums ?? MARKET_CONFIG.deliveryMinimums).south} />
+                  </label>
+                </div>
+                <button className={`${styles.primary} mt-4`} type="submit" disabled={busy || loading || !formDirty}>
+                  {busy ? 'Guardando…' : 'Guardar mínimos'}
+                </button>
+              </form>
+            </section>
+          )}
           <section className={`${styles.panel} ${styles.config}`}>
             <h2>Estado de los servicios</h2>
             <p>
@@ -618,6 +669,7 @@ export function AdminCatalog({
               catálogo.
             </p>
           </section>
+          </>
         ) : tab === 'imports' ? (
           snapshot ? (
             <ImportManager

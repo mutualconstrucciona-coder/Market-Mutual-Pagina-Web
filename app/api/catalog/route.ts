@@ -1,4 +1,5 @@
 import { catalogRepository } from '@/lib/admin/catalog-repository'
+import { MARKET_CONFIG } from '@/lib/market-config'
 import { hasOnlineStock } from '@/lib/inventory'
 import { isApprovedProductImage } from '@/lib/product-images'
 import providedImageManifest from '@/public/data/product-image-provided.json'
@@ -15,6 +16,7 @@ export async function GET() {
     return Response.json(
       {
         revision: snapshot.revision,
+        deliveryMinimums: snapshot.deliveryMinimums ?? MARKET_CONFIG.deliveryMinimums,
         products: snapshot.products.filter(
           (p) => p.available && hasOnlineStock(p.stock, p.category),
         ).map((product) => {

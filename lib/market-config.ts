@@ -1,3 +1,7 @@
+export type DeliveryMinimums = { north: number; south: number }
+
+export const MAX_DELIVERY_MINIMUM = 1_000_000_000
+
 export const MARKET_CONFIG = {
   // Número de WhatsApp del Market en formato internacional, solo dígitos
   // (ej. "5492964000000"). Si queda vacío, el botón de WhatsApp muestra un

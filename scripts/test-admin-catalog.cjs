@@ -5,20 +5,6 @@ const fs = require('node:fs')
 const path = require('node:path')
 const ts = require('typescript')
 const Module = require('node:module')
-// Compile the actual pure domain rules, without a test-only reimplementation.
-const filename = path.resolve('lib/admin/catalog-rules.ts')
-const compiled = ts.transpileModule(fs.readFileSync(filename, 'utf8'), {
-  compilerOptions: {
-    module: ts.ModuleKind.CommonJS,
-    target: ts.ScriptTarget.ES2022,
-  },
-}).outputText
-const mod = new Module(filename, module)
-mod.filename = filename
-mod.paths = module.paths
-mod._compile(compiled, filename)
-const { applyCatalogCommand, pricePreview, parsePriceInput } = mod.exports
-
 function loadTs(relativePath, stubs = {}) {
   const target = path.resolve(relativePath)
   const output = ts.transpileModule(fs.readFileSync(target, 'utf8'), {
@@ -32,6 +18,34 @@ function loadTs(relativePath, stubs = {}) {
   loaded._compile(output, target)
   return loaded.exports
 }
+const marketConfig = loadTs('lib/market-config.ts')
+const catalogRules = loadTs('lib/admin/catalog-rules.ts', {
+  '../market-config': marketConfig,
+})
+const { applyCatalogCommand, pricePreview, parsePriceInput } = catalogRules
+const { deliveryMinimum, canSubmitCheckout, EMPTY_CHECKOUT } = loadTs('lib/checkout.ts', {
+  '@/lib/market-config': marketConfig,
+})
+test('delivery minimum changes preserve catalog data and enforce both checkout thresholds', () => {
+  const snapshot = { revision: 7, products: [], families: [], flyers: [] }
+  const minimums = { north: 52000, south: 61000 }
+  const next = applyCatalogCommand(snapshot, { type: 'delivery-minimums', minimums }, 'unused')
+  assert.deepEqual(next, { ...snapshot, revision: 8, deliveryMinimums: minimums })
+  assert.equal(deliveryMinimum('north'), 50000)
+  assert.equal(deliveryMinimum('south'), 60000)
+  assert.equal(deliveryMinimum('pickup', minimums), null)
+  for (const zone of ['north', 'south']) {
+    const data = { ...EMPTY_CHECKOUT, name: 'Prueba Técnica', phone: '2970000000', address: 'Dirección ficticia', deliveryMethod: zone }
+    assert.equal(canSubmitCheckout(data, minimums[zone] - 1, 1, next.deliveryMinimums), false)
+    assert.equal(canSubmitCheckout(data, minimums[zone], 1, next.deliveryMinimums), true)
+  }
+  for (const north of [null, '52000', 0, -1, 1.5, 1_000_000_001]) {
+    assert.throws(
+      () => applyCatalogCommand(snapshot, { type: 'delivery-minimums', minimums: { north, south: 61000 } }, 'unused'),
+      { status: 422 },
+    )
+  }
+})
 const inventory = loadTs('lib/inventory.ts')
 const importRules = loadTs('lib/admin/import-rules.ts', {
   '@/lib/inventory': inventory,
@@ -44,7 +58,7 @@ const importFile = loadTs('lib/admin/import-file.ts', {
 const { parseImportFile } = importFile
 const { validateImportSource, boundedImportBody } = loadTs('lib/admin/import-http.ts', {
   'server-only': {},
-  '@/lib/admin/catalog-rules': mod.exports,
+  '@/lib/admin/catalog-rules': catalogRules,
   '@/lib/admin/import-limits': importLimits,
 })
 

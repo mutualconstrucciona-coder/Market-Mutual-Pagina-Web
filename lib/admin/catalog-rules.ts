@@ -1,11 +1,13 @@
 import type { Product } from '../market-data'
 import type { FeaturedFlyer } from '../featured-flyers'
+import { MAX_DELIVERY_MINIMUM, type DeliveryMinimums } from '../market-config'
 
 export type CatalogSnapshot = {
   revision: number
   products: Product[]
   families: string[]
   flyers?: FeaturedFlyer[]
+  deliveryMinimums?: DeliveryMinimums
 }
 export type ProductDraft = Pick<
   Product,
@@ -25,6 +27,7 @@ export type CatalogCommand =
   | { type: 'flags'; id: string; available?: boolean; featured?: boolean }
   | { type: 'featured-order'; ids: string[] }
   | { type: 'flyers'; flyers: FeaturedFlyer[] }
+  | { type: 'delivery-minimums'; minimums: DeliveryMinimums }
 
 export class CatalogError extends Error {
   constructor(
@@ -81,6 +84,15 @@ export function applyCatalogCommand(
 ): CatalogSnapshot {
   if (!command || typeof command !== 'object')
     throw new CatalogError('La solicitud no es válida.')
+  if (command.type === 'delivery-minimums') {
+    const { north, south } = command.minimums ?? {}
+    const validMinimum = (amount: unknown): amount is number =>
+      typeof amount === 'number' && Number.isSafeInteger(amount) &&
+      amount > 0 && amount <= MAX_DELIVERY_MINIMUM
+    if (!validMinimum(north) || !validMinimum(south))
+      throw new CatalogError('Ingresá un monto válido en pesos enteros para cada zona.', 422)
+    return { ...snapshot, deliveryMinimums: { north, south }, revision: snapshot.revision + 1 }
+  }
   let products = snapshot.products.map((p) => ({ ...p }))
   if (command.type === 'flyers') {
     if (!Array.isArray(command.flyers) || command.flyers.length > 5)

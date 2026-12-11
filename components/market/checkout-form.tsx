@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from 'react'
 import { MapPin, Store, Truck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useCart } from '@/components/market/cart-store'
+import { useCatalog } from '@/components/market/catalog-store'
 import { OrderSummary } from '@/components/market/order-summary'
 import {
   canSubmitCheckout,
@@ -33,6 +34,7 @@ const deliveryIcons = {
 
 export function CheckoutForm() {
   const { cart, cartItems, cartCount, subtotal } = useCart()
+  const { deliveryMinimums } = useCatalog()
   const [data, setData] = useState<CheckoutData>(EMPTY_CHECKOUT)
   const [errors, setErrors] = useState<CheckoutErrors>({})
   const [touched, setTouched] = useState<Partial<Record<CheckoutField, boolean>>>({})
@@ -40,10 +42,10 @@ export function CheckoutForm() {
   const orderNumber = useRef<string | null>(null)
 
   const currentErrors = useMemo(() => validateCheckout(data), [data])
-  const minimum = deliveryMinimum(data.deliveryMethod)
-  const amountMissing = missingToMinimum(data.deliveryMethod, subtotal)
+  const minimum = deliveryMinimum(data.deliveryMethod, deliveryMinimums)
+  const amountMissing = missingToMinimum(data.deliveryMethod, subtotal, deliveryMinimums)
   const belowMinimum = minimum !== null && amountMissing > 0
-  const canSubmit = canSubmitCheckout(data, subtotal, cartCount)
+  const canSubmit = canSubmitCheckout(data, subtotal, cartCount, deliveryMinimums)
 
   const visibleError = (field: CheckoutField) => errors[field] ?? (touched[field] ? currentErrors[field] : undefined)
 
@@ -85,7 +87,7 @@ export function CheckoutForm() {
     setErrors(nextErrors)
     setTouched({ name: true, phone: true, deliveryMethod: true, address: true })
 
-    if (Object.keys(nextErrors).length > 0 || !canSubmitCheckout(data, subtotal, cartCount)) {
+    if (Object.keys(nextErrors).length > 0 || !canSubmit) {
       setSubmitMessage(belowMinimum
         ? 'El pedido todavía no alcanza el mínimo requerido para esta zona.'
         : 'Revisá los datos obligatorios antes de continuar.')
