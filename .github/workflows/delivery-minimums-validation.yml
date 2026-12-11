@@ -1,0 +1,21 @@
+name: Validate delivery settings
+on:
+  push:
+    branches: [delivery-minimums-validation]
+permissions:
+  contents: read
+jobs:
+  worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          corepack enable
+          pnpm install --frozen-lockfile
+      - run: pnpm lint && pnpm test:admin && pnpm test:supabase-keys
+      - run: pnpm run build:cloudflare
+      - run: pnpm typecheck && test -s .open-next/worker.js
