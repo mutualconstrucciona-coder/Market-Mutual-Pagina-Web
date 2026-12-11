@@ -11,6 +11,7 @@ import {
 } from 'react'
 import type { ReactNode } from 'react'
 import type { Product } from '@/lib/market-data'
+import { MARKET_CONFIG, type DeliveryMinimums } from '@/lib/market-config'
 import { featuredFlyers } from '@/lib/featured-flyers'
 import type { FeaturedFlyer } from '@/lib/featured-flyers'
 import type { CatalogMeta } from '@/lib/catalog-storage'
@@ -28,6 +29,7 @@ export type CatalogCategory = { name: string; count: number }
 type CatalogContextValue = {
   products: Product[]
   flyers: FeaturedFlyer[]
+  deliveryMinimums: DeliveryMinimums
   categories: CatalogCategory[]
   ready: boolean
   source: 'demo' | 'imported' | 'posberry'
@@ -58,6 +60,7 @@ async function legacyImportDisabled(): Promise<void> {
 export function CatalogProvider({ children }: { children: ReactNode }) {
   const [products, setProducts] = useState<Product[]>([])
   const [flyers, setFlyers] = useState<FeaturedFlyer[]>([])
+  const [deliveryMinimums, setDeliveryMinimums] = useState(MARKET_CONFIG.deliveryMinimums)
   const [ready, setReady] = useState(false)
   const [storageError, setStorageError] = useState<string | null>(null)
   // La tienda ya no reemplaza 753 productos si el servidor conserva la misma revisión.
@@ -67,10 +70,11 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     const result = await response.json()
     if (!response.ok)
       throw new Error(result.error || 'No pudimos leer el catálogo.')
-    if (loadedRevision.current !== result.revision) {
+    if (loadedRevision.current === null || loadedRevision.current < result.revision) {
       loadedRevision.current = result.revision
       setProducts(result.products)
       setFlyers(result.flyers ?? featuredFlyers)
+      setDeliveryMinimums(result.deliveryMinimums ?? MARKET_CONFIG.deliveryMinimums)
     }
     setStorageError(null)
     setReady(true)
@@ -116,6 +120,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       value={{
         products,
         flyers,
+        deliveryMinimums,
         categories,
         ready,
         source: 'posberry',

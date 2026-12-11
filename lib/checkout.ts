@@ -1,4 +1,4 @@
-import { MARKET_CONFIG } from '@/lib/market-config'
+import { MARKET_CONFIG, type DeliveryMinimums } from '@/lib/market-config'
 
 export type DeliveryMethod = 'pickup' | 'north' | 'south'
 
@@ -61,10 +61,11 @@ export function deliveryZoneLabel(method: DeliveryMethod): string {
   return method === 'north' ? 'Norte' : 'Sur'
 }
 
-export function deliveryMinimum(method: CheckoutData['deliveryMethod']): number | null {
-  if (method === 'north') return MARKET_CONFIG.deliveryMinimums.north
-  if (method === 'south') return MARKET_CONFIG.deliveryMinimums.south
-  return null
+export function deliveryMinimum(
+  method: CheckoutData['deliveryMethod'],
+  minimums: DeliveryMinimums = MARKET_CONFIG.deliveryMinimums,
+): number | null {
+  return isHomeDelivery(method) ? minimums[method] : null
 }
 
 export function deliveryCost(method: CheckoutData['deliveryMethod']): number | null {
@@ -73,8 +74,10 @@ export function deliveryCost(method: CheckoutData['deliveryMethod']): number | n
   return null
 }
 
-export function missingToMinimum(method: CheckoutData['deliveryMethod'], subtotal: number): number {
-  const minimum = deliveryMinimum(method)
+export function missingToMinimum(
+  method: CheckoutData['deliveryMethod'], subtotal: number, minimums?: DeliveryMinimums,
+): number {
+  const minimum = deliveryMinimum(method, minimums)
   return minimum === null ? 0 : Math.max(0, minimum - subtotal)
 }
 
@@ -107,7 +110,9 @@ export function isCheckoutValid(data: CheckoutData): boolean {
   return Object.keys(validateCheckout(data)).length === 0
 }
 
-export function canSubmitCheckout(data: CheckoutData, subtotal: number, cartCount: number): boolean {
+export function canSubmitCheckout(
+  data: CheckoutData, subtotal: number, cartCount: number, minimums?: DeliveryMinimums,
+): boolean {
   if (cartCount <= 0 || subtotal <= 0 || !isCheckoutValid(data)) return false
-  return missingToMinimum(data.deliveryMethod, subtotal) === 0
+  return missingToMinimum(data.deliveryMethod, subtotal, minimums) === 0
 }

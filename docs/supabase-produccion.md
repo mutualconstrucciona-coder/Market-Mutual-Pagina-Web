@@ -12,6 +12,12 @@ Proyecto dedicado: `qwbiemtonvzucatlvuri` — organización **Market Mutual**, r
 - El checkout de WhatsApp es orientativo y **no** descuenta stock ni crea órdenes transaccionales.
 - La rama de desarrollo incorpora importaciones Posberry con vista previa, auditoría y reversión. La migración `20261119175030_posberry_imports.sql` todavía no fue aplicada a producción.
 
+## Mínimos de envío
+
+El personal autorizado puede editar los importes en **Administración → Configuración → Mínimos de envío**. Los valores iniciales son $50.000 para Zona Norte y $60.000 para Zona Sur. El checkout toma los mínimos de la consulta pública del catálogo.
+
+Aplicar la migración `20261211165422_delivery_minimums.sql` antes de desplegar la versión que consulta las nuevas columnas. Los cambios del personal quedan en la auditoría del catálogo con los importes para ambas zonas.
+
 ## Configurar el entorno de ejecución
 1. En el dashboard del proyecto, ir a **Settings → API Keys**.
 2. Copiar la **publishable** (`sb_publishable_...`) como `SUPABASE_PUBLISHABLE_KEY`.
