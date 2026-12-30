@@ -4,6 +4,7 @@ import {
   deliveryZoneLabel,
   isHomeDelivery,
 } from '@/lib/checkout'
+import { deferredDispatchDay } from '@/lib/delivery-cutoff'
 import type { CheckoutData } from '@/lib/checkout'
 import type { Product } from '@/lib/market-data'
 
@@ -58,12 +59,14 @@ export function buildWhatsAppOrderMessage(options: {
   const dateAndTime = formatOrderDate(date)
   const cost = deliveryCost(data.deliveryMethod)
   const homeDelivery = isHomeDelivery(data.deliveryMethod)
+  const dispatchDay = homeDelivery ? deferredDispatchDay(date) : null
   const deliveryLines = homeDelivery ? [
     '*ENTREGA*',
     'Envío a domicilio',
     `Zona ${deliveryZoneLabel(data.deliveryMethod)}`,
     `Dirección: ${data.address.trim()}`,
     data.reference.trim() ? `Referencia: ${data.reference.trim()}` : null,
+    dispatchDay ? `⏰ *Pedido pasadas las 15:00: se envía ${dispatchDay}*` : null,
   ].filter((line): line is string => Boolean(line)) : [
     '*ENTREGA*',
     'Retiro en el local',

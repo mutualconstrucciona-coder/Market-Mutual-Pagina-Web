@@ -46,6 +46,19 @@ test('delivery minimum changes preserve catalog data and enforce both checkout t
     )
   }
 })
+const { deferredDispatchDay } = loadTs('lib/delivery-cutoff.ts')
+test('home deliveries requested after 15:00 store time move to the next opening day', () => {
+  // 2026-12-28 is a Monday; the store clock is UTC-3.
+  const at = (day, time) => deferredDispatchDay(new Date(`2026-12-${day}T${time}:00-03:00`))
+  assert.equal(at('28', '09:00'), null)
+  assert.equal(at('28', '15:00'), null)
+  assert.equal(at('28', '15:01'), 'mañana')
+  assert.equal(at('28', '23:59'), 'mañana')
+  assert.equal(at('29', '00:00'), null)
+  assert.equal(at('26', '14:59'), null)
+  assert.equal(at('26', '15:01'), 'el lunes')
+  assert.equal(at('27', '10:00'), 'el lunes')
+})
 const inventory = loadTs('lib/inventory.ts')
 const importRules = loadTs('lib/admin/import-rules.ts', {
   '@/lib/inventory': inventory,

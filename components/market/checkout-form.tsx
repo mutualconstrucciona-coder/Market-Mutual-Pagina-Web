@@ -1,10 +1,11 @@
 'use client'
 
-import { useMemo, useRef, useState } from 'react'
-import { MapPin, Store, Truck } from 'lucide-react'
+import { useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { CheckCircle2, Clock3, MapPin, Store, Truck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useCart } from '@/components/market/cart-store'
 import { useCatalog } from '@/components/market/catalog-store'
+import { DispatchDialog } from '@/components/market/dispatch-dialog'
 import { OrderSummary } from '@/components/market/order-summary'
 import {
   canSubmitCheckout,
@@ -17,6 +18,7 @@ import {
   validateCheckout,
 } from '@/lib/checkout'
 import type { CheckoutData, CheckoutErrors, CheckoutField, DeliveryMethod } from '@/lib/checkout'
+import { deferredDispatchDay, type DeferredDispatchDay } from '@/lib/delivery-cutoff'
 import { MARKET_CONFIG } from '@/lib/market-config'
 import { buildWhatsAppOrderMessage, buildWhatsAppUrl, generateOrderNumber } from '@/lib/order'
 import { formatMoney } from '@/lib/utils'
@@ -32,6 +34,12 @@ const deliveryIcons = {
   south: MapPin,
 } satisfies Record<DeliveryMethod, typeof Store>
 
+// Revisa la hora periódicamente para que el aviso aparezca aunque la página ya esté abierta.
+function subscribeToClock(onChange: () => void) {
+  const timer = window.setInterval(onChange, 15_000)
+  return () => window.clearInterval(timer)
+}
+
 export function CheckoutForm() {
   const { cart, cartItems, cartCount, subtotal } = useCart()
   const { deliveryMinimums } = useCatalog()
@@ -40,6 +48,8 @@ export function CheckoutForm() {
   const [touched, setTouched] = useState<Partial<Record<CheckoutField, boolean>>>({})
   const [submitMessage, setSubmitMessage] = useState('')
   const orderNumber = useRef<string | null>(null)
+  const dispatchDay = useSyncExternalStore(subscribeToClock, () => deferredDispatchDay(), () => null)
+  const [dialog, setDialog] = useState<{ step: 'notice' | 'sent' | 'closed'; day: DeferredDispatchDay; url: string } | null>(null)
 
   const currentErrors = useMemo(() => validateCheckout(data), [data])
   const minimum = deliveryMinimum(data.deliveryMethod, deliveryMinimums)
@@ -109,8 +119,26 @@ export function CheckoutForm() {
       subtotal,
     })
     const url = buildWhatsAppUrl(whatsappNumber, message)
+    const day = isHomeDelivery(data.deliveryMethod) ? deferredDispatchDay() : null
+    if (day) {
+      setDialog({ step: 'notice', day, url })
+      return
+    }
+    openWhatsApp(url)
+  }
+
+  const openWhatsApp = (url: string) => {
     window.open(url, '_blank', 'noopener,noreferrer')
     setSubmitMessage('WhatsApp se abrió en una nueva pestaña. Tu carrito permanece guardado.')
+  }
+
+  // Conserva el día y el enlace al cerrar para que el texto no cambie mientras la ventana desaparece.
+  const closeDialog = () => setDialog((current) => current && { ...current, step: 'closed' })
+
+  const confirmDeferredOrder = () => {
+    if (!dialog) return
+    openWhatsApp(dialog.url)
+    setDialog({ ...dialog, step: 'sent' })
   }
 
   return (
@@ -121,6 +149,16 @@ export function CheckoutForm() {
         <p className="mt-2 text-sm leading-6 text-slate-500">Completá tus datos. El pago y la disponibilidad se coordinan con Market Mutual por WhatsApp.</p>
         <p className="mt-2 text-xs leading-5 text-slate-600">Al abrir WhatsApp, los datos del formulario se incorporan al mensaje del pedido. Leé nuestra <a className="font-semibold underline underline-offset-2" href="/privacidad" target="_blank" rel="noopener noreferrer">política de privacidad</a>.</p>
       </div>
+
+      {dispatchDay && data.deliveryMethod !== 'pickup' && (
+        <div className="mb-6 flex items-start gap-3 rounded-2xl border-2 border-amber-400 bg-amber-50 p-4 text-amber-950" role="status">
+          <Clock3 className="mt-0.5 size-6 shrink-0 text-amber-600" aria-hidden="true" />
+          <div className="min-w-0">
+            <p className="text-base font-black">Pasadas las 15:00, los envíos salen {dispatchDay}</p>
+            <p className="mt-1 text-sm leading-5">Recibimos pedidos para envío en el día hasta las 15:00 h y repartimos hasta las 17:00 h. Si pedís ahora, te lo enviamos {dispatchDay}.</p>
+          </div>
+        </div>
+      )}
 
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
@@ -230,6 +268,28 @@ export function CheckoutForm() {
         <p className="text-center text-xs leading-5 text-slate-400">El carrito no se vacía al abrir WhatsApp. El pedido queda sujeto a confirmación de disponibilidad.</p>
         {submitMessage && <p className="text-center text-sm font-semibold text-[#9a6200]" role="status" aria-live="polite">{submitMessage}</p>}
       </div>
+
+      <DispatchDialog
+        open={dialog?.step === 'notice'}
+        onClose={closeDialog}
+        icon={<Clock3 className="size-7" aria-hidden="true" />}
+        title={`Tu pedido se enviará ${dialog?.day}`}
+        description={<>Ya pasaron las 15:00 h, el horario límite para envíos en el día. Si continuás, tu pedido se enviará <strong>{dialog?.day}</strong>.</>}
+      >
+        <Button className="h-auto min-h-12 whitespace-normal rounded-xl bg-[#1026ed] text-sm font-bold text-white hover:bg-[#0b1ebd]" onClick={confirmDeferredOrder}>Entendido, continuar a WhatsApp</Button>
+        <Button variant="ghost" className="h-11 rounded-xl text-slate-600" onClick={closeDialog}>Volver</Button>
+      </DispatchDialog>
+
+      <DispatchDialog
+        open={dialog?.step === 'sent'}
+        onClose={closeDialog}
+        icon={<CheckCircle2 className="size-7" aria-hidden="true" />}
+        title={`¡Listo! Tu pedido sale ${dialog?.day}`}
+        description={<>Para confirmarlo, asegurate de <strong>enviar el mensaje en WhatsApp</strong>. Una vez enviado, lo preparamos y te lo mandamos <strong>{dialog?.day}</strong>, sujeto a disponibilidad.</>}
+      >
+        <Button className="h-12 rounded-xl bg-[#1456a0] text-sm font-bold text-white hover:bg-[#0d4381]" onClick={closeDialog}>Entendido</Button>
+        {dialog && <a className="py-2 text-sm font-semibold text-[#1456a0] underline underline-offset-4" href={dialog.url} target="_blank" rel="noopener noreferrer">¿No se abrió? Abrir WhatsApp</a>}
+      </DispatchDialog>
     </section>
   )
 }
